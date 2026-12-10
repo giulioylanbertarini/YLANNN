@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>YLAN</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- ============================================
+         AUDIO DI FONDO
+         Autoplay bloccato dai browser moderni.
+         Parte solo dopo click (vedi #ingresso).
+         ============================================ -->
+    <audio id="musica" src="assets/Modern Love - 1999 Remaster.m4a" loop></audio>
+
+    <!-- ============================================
+         SCHERMATA INGRESSO
+         Overlay a schermo intero. Al click:
+         1. parte la musica
+         2. scompare (display: none)
+         Gestito in js/script.js
+         ============================================ -->
+    <div id="ingresso" onclick="entra()">
+        <h1>clicca per entrare</h1>
+    </div>
+
+    <!-- ============================================
+         CONTENUTO PRINCIPALE
+         Tutto ciò che l'utente vede dopo l'ingresso.
+         ============================================ -->
+    <main>
+
+        <!-- Titolo principale della pagina -->
+        <h1>sto imparando html</h1>
+
+        <!-- Titolo grande con font e dimensione custom (vedi .titolo-enfasi nel CSS) -->
+        <h2 class="titolo-enfasi">fa acqua da tutti i pori!!!!</h2>
+
+        <!-- Linea separatore orizzontale -->
+        <hr>
+
+        <!-- Testo con andate a capo forzate (<br>) -->
+        <p>a capo<br>a capo<br>ancora<br>a<br>capo.</p>
+
+        <!-- Blocco preformattato: spazi e a capo rispettati come scritti.
+             Il testo è rosso (vedi .testo-rosso nel CSS).
+             <mark> evidenzia una parola. -->
+        <pre class="testo-rosso"> oppure                                                    a quanto pare
+questo rimane           tutto 
+                                           <mark>storto</mark>                                               come gli va in                   somma e pure
+                                                                                                                Rossissimo</pre>
+
+        <!-- Immagine con dimensione fissa (vedi .img-siga nel CSS) -->
+        <img src="assets/siga.JPG" alt="SIGA" class="img-siga">
+
+        <hr>
+        <hr>
+
+        <!-- Link esterni centrati e rossi (vedi .link-centrato nel CSS) -->
+        <p class="link-centrato"><a href="https://www.instagram.com/ylannnnnnnnnnnnnnn/">IG</a></p>
+        <p class="link-centrato"><a href="https://www.flanellafest.com">www.flanellafest.com</a></p>
+
+        <hr>
+
+        <!-- Sezione download file .shortcut per iOS -->
+        <h2>Shortcut</h2>
+        <a href="WhatsAppScheduler.shortcut" download>whatsapp message scheduler</a>
+
+    </main>
+
+    <!-- Script esterno: gestisce la funzione entra() -->
+    <script src="js/script.js"></script>
+</body>
+</html>
