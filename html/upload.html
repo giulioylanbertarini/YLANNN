@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload foto</title>
+  <link rel="stylesheet" href="../css/grid.css">
+</head>
+<body>
+
+  <form id="formFoto">
+    <input type="file" id="myFile" accept="image/*">
+    <input type="text" id="nome" placeholder="Nome o mini bio">
+    <input type="submit" value="Aggiungi">
+  </form>
+
+  <div id="galleria"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js"></script>
+  <script src="../js/script.js"></script>
+</body>
+</html>
