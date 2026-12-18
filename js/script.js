@@ -42,6 +42,9 @@ async function caricaPagina(url, elementoDestinazione) {
 
         if (galleria) {
             elemento.replaceChildren(galleria.cloneNode(true));
+            if (window.rendiGalleriaCasuale) {
+                window.rendiGalleriaCasuale(galleria);
+            }
         }
     } catch (errore) {
         console.error('Impossibile caricare la galleria:', errore);
@@ -93,6 +96,10 @@ const form = document.getElementById('formFoto');
 const galleria = document.getElementById('galleria');
 
 if (form && galleria) {
+    function numeroCasuale(minimo, massimo) {
+        return Math.floor(Math.random() * (massimo - minimo + 1)) + minimo;
+    }
+
     form.addEventListener('submit', async (evento) => {
         evento.preventDefault();
 
@@ -120,6 +127,8 @@ if (form && galleria) {
         const nomeInGrassetto = document.createElement('strong');
 
         card.className = 'card';
+        card.style.setProperty('--card-width', `${numeroCasuale(180, 340)}px`);
+        card.style.setProperty('--card-height', `${numeroCasuale(160, 420)}px`);
         immagine.src = urlFoto;
         immagine.alt = nome || 'Foto caricata';
         nomeInGrassetto.textContent = nome;
