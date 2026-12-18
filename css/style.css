@@ -71,6 +71,19 @@ body {
     height: 300px;
 }
 
+#img-container {
+  display: flex;              /* senza flex, align-items e justify-content non fanno nulla */
+  align-items: center;        /* centra verticalmente nel contenitore */
+  justify-content: center;    /* centra orizzontalmente nel contenitore */
+  height: 100vh;              /* serve dare un'altezza al contenitore, altrimenti non c'è spazio dove centrare */
+}
+
+.img {
+  width: 350px;               /* mancava l'unità di misura: "300" da solo è invalido */
+  height: auto;               /* mancava il punto e virgola alla fine */
+  cursor: pointer;
+}
+
 /* ============================================
    LINK CENTRATI
    Paragrafi con link rossi centrati (IG, flanellafest).
