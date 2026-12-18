@@ -1,80 +1,132 @@
-/* ============================================
-   FUNZIONE ENTRA()
-   Chiamata al click sullo schermo d'ingresso.
-   1. Avvia la musica (i browser bloccano
-      l'autoplay senza interazione utente)
-   2. Nasconde l'overlay con display: none
-      così il contenuto sotto diventa visibile
-   ============================================ */
+const ingresso = document.getElementById('ingresso');
+const musica = document.getElementById('musica');
+
 function entra() {
-    document.getElementById('musica').play();
-    document.getElementById('ingresso').style.display = 'none';
+    sessionStorage.setItem('ingressoCompletato', 'true');
+
+    if (musica) {
+        musica.play().catch((errore) => {
+            const dettaglio = errore && errore.message
+                ? errore.message
+                : 'Nessun formato audio supportato';
+            console.warn(`Impossibile avviare la musica: ${dettaglio}`);
+        });
+    }
+
+    if (ingresso) {
+        ingresso.style.display = 'none';
+    }
 }
 
+if (ingresso) {
+    ingresso.addEventListener('click', entra);
 
-
-
-function validateForm() {
-   var x = document.forms["myForm"]["fname"].value;
-   if (x == "") {
-      alert("Name must be filled out");
-      return false;
-   }
+    if (sessionStorage.getItem('ingressoCompletato') === 'true') {
+        ingresso.style.display = 'none';
+    }
 }
 
-
-
-
-
-
-
-// js/main.js
-// Funzione che carica un file HTML e lo inserisce in un elemento
 async function caricaPagina(url, elementoDestinazione) {
-   const risposta = await fetch(url);
-   const html = await risposta.text();
-   document.getElementById(elementoDestinazione).innerHTML = html;
+    const elemento = document.getElementById(elementoDestinazione);
+    if (!elemento) return;
+
+    try {
+        const risposta = await fetch(url);
+        if (!risposta.ok) {
+            throw new Error(`Richiesta fallita: ${risposta.status}`);
+        }
+
+        const html = await risposta.text();
+        const documento = new DOMParser().parseFromString(html, 'text/html');
+        const galleria = documento.querySelector('.gallery');
+
+        if (galleria) {
+            elemento.replaceChildren(galleria.cloneNode(true));
+        }
+    } catch (errore) {
+        console.error('Impossibile caricare la galleria:', errore);
+    }
 }
-// Carichiamo header, contenuto e footer
+
 caricaPagina('../html/grid.html', 'grid');
 
+const apriCv = document.getElementById('apri-cv');
+const cvDialog = document.getElementById('cv-dialog');
+const cvContenuto = document.getElementById('cv-contenuto');
+const chiudiCv = document.getElementById('chiudi-cv');
 
+if (apriCv && cvDialog && cvContenuto && chiudiCv) {
+    apriCv.addEventListener('click', async (evento) => {
+        evento.preventDefault();
 
+        try {
+            if (!cvContenuto.firstElementChild) {
+                const risposta = await fetch(apriCv.href);
+                if (!risposta.ok) {
+                    throw new Error(`Richiesta fallita: ${risposta.status}`);
+                }
 
+                const html = await risposta.text();
+                const documento = new DOMParser().parseFromString(html, 'text/html');
+                const contenuto = documento.querySelector('.cv-container');
 
+                if (!contenuto) {
+                    throw new Error('Contenuto CV non trovato');
+                }
 
+                cvContenuto.replaceChildren(contenuto.cloneNode(true));
+            }
 
+            cvDialog.showModal();
+        } catch (errore) {
+            console.error('Impossibile aprire il CV:', errore);
+            window.location.href = apriCv.href;
+        }
+    });
 
-
+    chiudiCv.addEventListener('click', () => {
+        cvDialog.close();
+    });
+}
 
 const form = document.getElementById('formFoto');
 const galleria = document.getElementById('galleria');
 
-form.addEventListener('submit', async (e) => {
-   e.preventDefault();
-   
-   const file = document.getElementById('myFile').files[0];
-   const nome = document.getElementById('nome').value;
-   if (!file) return;
-   
-   let data = 'Data non trovata';
-   try {
-      const exif = await exifr.parse(file);
-      if (exif && exif.DateTimeOriginal) {
-         data = exif.DateTimeOriginal.toLocaleString('it-IT');
-      }
-   } catch (err) {
-      console.warn('Nessun EXIF', err);
-   }
-   
-   const urlFoto = URL.createObjectURL(file);
-   
-   const card = document.createElement('div');
-   card.className = 'card';
-   card.innerHTML = `
-    <img src="${urlFoto}">
-    <p><strong>${nome}</strong></p>
-    <p>Scattata: ${data}</p>
-  `;
-   galleria.appendChild(card);
-});
+if (form && galleria) {
+    form.addEventListener('submit', async (evento) => {
+        evento.preventDefault();
+
+        const file = document.getElementById('myFile').files[0];
+        const nome = document.getElementById('nome').value.trim();
+        if (!file) return;
+
+        let data = 'Data non trovata';
+        try {
+            if (typeof exifr !== 'undefined') {
+                const exif = await exifr.parse(file);
+                if (exif && exif.DateTimeOriginal) {
+                    data = exif.DateTimeOriginal.toLocaleString('it-IT');
+                }
+            }
+        } catch (errore) {
+            console.warn('Nessun EXIF:', errore);
+        }
+
+        const urlFoto = URL.createObjectURL(file);
+        const card = document.createElement('div');
+        const immagine = document.createElement('img');
+        const paragrafoNome = document.createElement('p');
+        const paragrafoData = document.createElement('p');
+        const nomeInGrassetto = document.createElement('strong');
+
+        card.className = 'card';
+        immagine.src = urlFoto;
+        immagine.alt = nome || 'Foto caricata';
+        nomeInGrassetto.textContent = nome;
+        paragrafoNome.append(nomeInGrassetto);
+        paragrafoData.textContent = `Scattata: ${data}`;
+
+        card.append(immagine, paragrafoNome, paragrafoData);
+        galleria.append(card);
+    });
+}
