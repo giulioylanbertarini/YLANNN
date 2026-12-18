@@ -83,9 +83,6 @@ main {
     padding: var(--spacing-main);
 }
 
-.shortcuts {
-    text-align: left;
-}
 
 #cv-dialog {
     width: min(720px, calc(100% - 40px));
