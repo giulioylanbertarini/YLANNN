@@ -41,9 +41,10 @@ async function caricaPagina(url, elementoDestinazione) {
         const galleria = documento.querySelector('.gallery');
 
         if (galleria) {
-            elemento.replaceChildren(galleria.cloneNode(true));
+            const galleriaVisualizzata = galleria.cloneNode(true);
+            elemento.replaceChildren(galleriaVisualizzata);
             if (window.rendiGalleriaCasuale) {
-                window.rendiGalleriaCasuale(galleria);
+                window.rendiGalleriaCasuale(galleriaVisualizzata);
             }
         }
     } catch (errore) {
