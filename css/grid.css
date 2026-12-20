@@ -42,6 +42,60 @@ body {
   filter: contrast(1.05);
 }
 
+.gallery-cv-link {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1000;
+  display: grid;
+  min-width: 64px;
+  min-height: 64px;
+  padding: 12px;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background-color: powderblue;
+  color: #111;
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.gallery-cv-link:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+.image-comment-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  padding: 24px;
+  place-items: center;
+  background-color: rgb(0 0 0 / 82%);
+  color: #fff;
+  opacity: 0;
+  text-align: center;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 150ms ease, visibility 150ms ease;
+}
+
+.image-comment-overlay.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.image-comment-overlay p {
+  max-width: 100%;
+  font-size: clamp(2rem, 8vw, 5rem);
+  overflow-wrap: anywhere;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 100;
+}
+
 .card {
   --card-width: 250px;
   --card-height: 250px;

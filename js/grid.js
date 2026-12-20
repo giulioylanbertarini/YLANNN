@@ -31,79 +31,80 @@ function rendiGalleriaCasuale(galleria) {
 
     const spazio = 8;
     const mobile = larghezzaArea <= 600;
+    const linkCv = galleria.querySelector('.gallery-cv-link');
+    const areaRiservata = linkCv
+        ? (() => {
+            const areaGalleria = galleria.getBoundingClientRect();
+            const areaLink = linkCv.getBoundingClientRect();
+            return {
+                x: areaLink.left - areaGalleria.left,
+                y: areaLink.top - areaGalleria.top,
+                larghezza: areaLink.width,
+                altezza: areaLink.height
+            };
+        })()
+        : null;
     const larghezzaMinima = larghezzaArea * (mobile ? 0.3 : 0.24);
     const larghezzaMassima = larghezzaArea * (mobile ? 0.46 : 0.38);
     const altezzaMinima = altezzaArea * (mobile ? 0.28 : 0.26);
     const altezzaMassima = altezzaArea * (mobile ? 0.48 : 0.42);
-    const rettangoli = [];
-    let posizionamentoCasualeRiuscito = true;
+    const areaDisponibile = larghezzaArea * altezzaArea -
+        (areaRiservata ? areaRiservata.larghezza * areaRiservata.altezza : 0);
+    const areaMedia = ((larghezzaMinima + larghezzaMassima) / 2) *
+        ((altezzaMinima + altezzaMassima) / 2);
+    const scalaIniziale = Math.min(
+        1,
+        Math.sqrt((areaDisponibile * 0.62) / (immagini.length * areaMedia))
+    );
+    let disposizione = null;
 
-    for (const immagine of immagini) {
-        let posizione = null;
-
-        for (let tentativo = 0; tentativo < 300 && !posizione; tentativo++) {
-            const larghezza = Math.min(
-                numeroCasualePosizione(larghezzaMinima, larghezzaMassima),
-                larghezzaArea
-            );
-            const altezza = Math.min(
-                numeroCasualePosizione(altezzaMinima, altezzaMassima),
-                altezzaArea
-            );
-            const candidato = {
-                x: numeroCasualePosizione(0, larghezzaArea - larghezza),
-                y: numeroCasualePosizione(0, altezzaArea - altezza),
-                larghezza,
-                altezza
-            };
-
-            if (rettangoli.every((rettangolo) =>
-                !rettangoliSiSovrappongono(candidato, rettangolo, spazio)
-            )) {
-                posizione = candidato;
-            }
-        }
-
-        if (!posizione) {
-            posizionamentoCasualeRiuscito = false;
-            break;
-        }
-
-        rettangoli.push(posizione);
-    }
-
-    if (!posizionamentoCasualeRiuscito) {
-        rettangoli.length = 0;
-        const colonne = Math.min(immagini.length, mobile ? 2 : 3);
-        const righe = Math.ceil(immagini.length / colonne);
-        const larghezzaCella = (larghezzaArea - spazio * (colonne - 1)) / colonne;
-        const altezzaCella = (altezzaArea - spazio * (righe - 1)) / righe;
-        const posizioni = mescola(
-            Array.from({ length: colonne * righe }, (_, indice) => indice)
+    for (let tentativoScala = 0; tentativoScala < 16 && !disposizione; tentativoScala++) {
+        const scala = scalaIniziale * Math.pow(0.92, tentativoScala);
+        const elementi = mescola(immagini.map((immagine) => ({
+            immagine,
+            larghezza: numeroCasualePosizione(larghezzaMinima, larghezzaMassima) * scala,
+            altezza: numeroCasualePosizione(altezzaMinima, altezzaMassima) * scala
+        }))).sort((primo, secondo) =>
+            secondo.larghezza * secondo.altezza - primo.larghezza * primo.altezza
         );
+        const posizioni = new Map();
+        const areeOccupate = areaRiservata ? [areaRiservata] : [];
 
-        immagini.forEach((_, indice) => {
-            const posizioneCella = posizioni[indice];
-            const colonna = posizioneCella % colonne;
-            const riga = Math.floor(posizioneCella / colonne);
-            const larghezza = larghezzaCella * numeroCasualePosizione(0.82, 1);
-            const altezza = altezzaCella * numeroCasualePosizione(0.82, 1);
-            const spazioX = larghezzaCella - larghezza;
-            const spazioY = altezzaCella - altezza;
+        for (const elemento of elementi) {
+            let posizione = null;
 
-            rettangoli.push({
-                x: colonna * (larghezzaCella + spazio)
-                    + numeroCasualePosizione(0, spazioX),
-                y: riga * (altezzaCella + spazio)
-                    + numeroCasualePosizione(0, spazioY),
-                larghezza,
-                altezza
-            });
-        });
+            for (let tentativoPosizione = 0; tentativoPosizione < 500 && !posizione; tentativoPosizione++) {
+                const larghezza = Math.min(elemento.larghezza, larghezzaArea);
+                const altezza = Math.min(elemento.altezza, altezzaArea);
+                const candidato = {
+                    x: numeroCasualePosizione(0, larghezzaArea - larghezza),
+                    y: numeroCasualePosizione(0, altezzaArea - altezza),
+                    larghezza,
+                    altezza
+                };
+
+                if (areeOccupate.every((rettangolo) =>
+                    !rettangoliSiSovrappongono(candidato, rettangolo, spazio)
+                )) {
+                    posizione = candidato;
+                }
+            }
+
+            if (!posizione) break;
+
+            posizioni.set(elemento.immagine, posizione);
+            areeOccupate.push(posizione);
+        }
+
+        if (posizioni.size === immagini.length) {
+            disposizione = posizioni;
+        }
     }
+
+    if (!disposizione) return;
 
     immagini.forEach((immagine, indice) => {
-        const posizione = rettangoli[indice];
+        const posizione = disposizione.get(immagine);
         immagine.style.left = `${posizione.x}px`;
         immagine.style.top = `${posizione.y}px`;
         immagine.style.width = `${posizione.larghezza}px`;
@@ -115,6 +116,33 @@ function rendiGalleriaCasuale(galleria) {
 window.rendiGalleriaCasuale = rendiGalleriaCasuale;
 
 document.querySelectorAll('.gallery').forEach(rendiGalleriaCasuale);
+
+let timerCommento;
+document.addEventListener('click', (evento) => {
+    const immagine = evento.target instanceof Element
+        ? evento.target.closest('img')
+        : null;
+    const commento = immagine?.dataset.comment?.trim();
+
+    if (!commento) return;
+
+    let overlay = document.querySelector('.image-comment-overlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.className = 'image-comment-overlay';
+        overlay.setAttribute('role', 'status');
+        overlay.setAttribute('aria-live', 'polite');
+        overlay.innerHTML = '<p></p>';
+        document.body.append(overlay);
+    }
+
+    overlay.querySelector('p').textContent = commento;
+    overlay.classList.add('is-visible');
+    clearTimeout(timerCommento);
+    timerCommento = setTimeout(() => {
+        overlay.classList.remove('is-visible');
+    }, 1000);    git add -A && git commit && git push origin main
+});
 
 let ridimensionamentoGalleria;
 window.addEventListener('resize', () => {

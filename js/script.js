@@ -54,18 +54,22 @@ async function caricaPagina(url, elementoDestinazione) {
 
 caricaPagina('../html/grid.html', 'grid');
 
-const apriCv = document.getElementById('apri-cv');
 const cvDialog = document.getElementById('cv-dialog');
 const cvContenuto = document.getElementById('cv-contenuto');
 const chiudiCv = document.getElementById('chiudi-cv');
 
-if (apriCv && cvDialog && cvContenuto && chiudiCv) {
-    apriCv.addEventListener('click', async (evento) => {
-        evento.preventDefault();
+if (cvDialog && cvContenuto && chiudiCv) {
+    document.addEventListener('click', async (evento) => {
+        const linkCv = evento.target instanceof Element
+            ? evento.target.closest('#apri-cv, .gallery-cv-link')
+            : null;
 
+        if (!linkCv) return;
+
+        evento.preventDefault();
         try {
             if (!cvContenuto.firstElementChild) {
-                const risposta = await fetch(apriCv.href);
+                const risposta = await fetch(linkCv.href);
                 if (!risposta.ok) {
                     throw new Error(`Richiesta fallita: ${risposta.status}`);
                 }
@@ -84,7 +88,7 @@ if (apriCv && cvDialog && cvContenuto && chiudiCv) {
             cvDialog.showModal();
         } catch (errore) {
             console.error('Impossibile aprire il CV:', errore);
-            window.location.href = apriCv.href;
+            window.location.href = linkCv.href;
         }
     });
 
@@ -106,6 +110,7 @@ if (form && galleria) {
 
         const file = document.getElementById('myFile').files[0];
         const nome = document.getElementById('nome').value.trim();
+        const commento = document.getElementById('commento').value.trim();
         if (!file) return;
 
         let data = 'Data non trovata';
@@ -132,6 +137,7 @@ if (form && galleria) {
         card.style.setProperty('--card-height', `${numeroCasuale(160, 420)}px`);
         immagine.src = urlFoto;
         immagine.alt = nome || 'Foto caricata';
+        immagine.dataset.comment = commento;
         nomeInGrassetto.textContent = nome;
         paragrafoNome.append(nomeInGrassetto);
         paragrafoData.textContent = `Scattata: ${data}`;

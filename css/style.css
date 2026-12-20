@@ -90,6 +90,29 @@ body {
     text-align: center;
 }
 
+.site-footer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 900;
+    padding: 0 clamp(12px, 4vw, 32px) calc(12px + env(safe-area-inset-bottom));
+    background-color: var(--color-background);
+}
+
+.site-footer hr {
+    margin-bottom: clamp(8px, 2vh, 16px);
+}
+
+.site-footer .social-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, 5vw, 48px);
+    font-size: clamp(14px, 2vw, 18px);
+}
+
 .social-links a {
     color: inherit;
 }
