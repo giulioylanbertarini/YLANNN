@@ -30,6 +30,8 @@ html {
 body {
     position: fixed;
     inset: 0;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     background-color: var(--color-background);
     overscroll-behavior: none;
@@ -91,10 +93,8 @@ body {
 }
 
 .site-footer {
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    position: relative;
+    flex: 0 0 auto;
     z-index: 900;
     padding: 0 clamp(12px, 4vw, 32px) calc(12px + env(safe-area-inset-bottom));
     background-color: var(--color-background);
@@ -121,6 +121,18 @@ main {
     padding: var(--spacing-main);
 }
 
+.main-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#grid {
+    flex: 1 1 auto;
+    min-height: 0;
+}
 
 #cv-dialog {
     width: min(720px, calc(100% - 40px));

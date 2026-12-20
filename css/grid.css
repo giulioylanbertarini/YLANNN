@@ -23,6 +23,10 @@ body {
   isolation: isolate;
 }
 
+#grid .gallery {
+  height: 100%;
+}
+
 .gallery img {
   position: absolute;
   width: 30%;
