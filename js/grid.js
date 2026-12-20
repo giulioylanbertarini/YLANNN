@@ -141,7 +141,7 @@ document.addEventListener('click', (evento) => {
     clearTimeout(timerCommento);
     timerCommento = setTimeout(() => {
         overlay.classList.remove('is-visible');
-    }, 1000);    git add -A && git commit && git push origin main
+    }, 1000);
 });
 
 let ridimensionamentoGalleria;
