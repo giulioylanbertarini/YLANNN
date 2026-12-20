@@ -3,7 +3,6 @@
     --color-accent: red;
     --spacing-main: 20px;
     --overlay-index: 999;
-    --image-width: 350px;
 }
 
 *,
@@ -27,6 +26,12 @@ html {
     overflow: hidden;
 }
 
+html.cv-document {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+}
+
 body {
     position: fixed;
     inset: 0;
@@ -36,6 +41,15 @@ body {
     background-color: var(--color-background);
     overscroll-behavior: none;
     touch-action: none;
+}
+
+body.cv-page {
+    position: static;
+    display: block;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    touch-action: auto;
 }
 
 #ingresso {
@@ -72,19 +86,14 @@ body {
     height: auto;
 }
 
-.cv-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: var(--spacing-main);
-}
-
-.cv-image {
-    width: var(--image-width);
-    max-width: 100%;
-    height: auto;
+.cv-content {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: clamp(24px, 6vw, 64px) clamp(20px, 5vw, 60px);
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .social-links {
@@ -134,37 +143,9 @@ main {
     min-height: 0;
 }
 
-#cv-dialog {
-    width: min(720px, calc(100% - 40px));
-    max-height: calc(100dvh - 40px);
-    margin: auto;
-    border: 0;
-    overflow-y: auto;
-    background-color: var(--color-background);
-}
-
-#cv-dialog::backdrop {
-    background-color: rgb(0 0 0 / 70%);
-}
-
-#chiudi-cv {
-    display: block;
-    margin: 0 0 10px auto;
-    padding: 8px 12px;
-    cursor: pointer;
-}
-
-#cv-contenuto img {
-    display: block;
-    width: 100%;
-    max-height: calc(100dvh - 100px);
-    object-fit: contain;
-}
-
 a:focus-visible,
 #ingresso:focus-visible,
-#chiudi-cv:focus-visible,
-#apri-cv:focus-visible {
+body.cv-page a:focus-visible {
     outline: 3px solid currentColor;
     outline-offset: 4px;
 }

@@ -54,49 +54,6 @@ async function caricaPagina(url, elementoDestinazione) {
 
 caricaPagina('../html/grid.html', 'grid');
 
-const cvDialog = document.getElementById('cv-dialog');
-const cvContenuto = document.getElementById('cv-contenuto');
-const chiudiCv = document.getElementById('chiudi-cv');
-
-if (cvDialog && cvContenuto && chiudiCv) {
-    document.addEventListener('click', async (evento) => {
-        const linkCv = evento.target instanceof Element
-            ? evento.target.closest('#apri-cv, .gallery-cv-link')
-            : null;
-
-        if (!linkCv) return;
-
-        evento.preventDefault();
-        try {
-            if (!cvContenuto.firstElementChild) {
-                const risposta = await fetch(linkCv.href);
-                if (!risposta.ok) {
-                    throw new Error(`Richiesta fallita: ${risposta.status}`);
-                }
-
-                const html = await risposta.text();
-                const documento = new DOMParser().parseFromString(html, 'text/html');
-                const contenuto = documento.querySelector('.cv-container');
-
-                if (!contenuto) {
-                    throw new Error('Contenuto CV non trovato');
-                }
-
-                cvContenuto.replaceChildren(contenuto.cloneNode(true));
-            }
-
-            cvDialog.showModal();
-        } catch (errore) {
-            console.error('Impossibile aprire il CV:', errore);
-            window.location.href = linkCv.href;
-        }
-    });
-
-    chiudiCv.addEventListener('click', () => {
-        cvDialog.close();
-    });
-}
-
 const form = document.getElementById('formFoto');
 const galleria = document.getElementById('galleria');
 
