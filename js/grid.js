@@ -30,7 +30,6 @@ function rendiGalleriaCasuale(galleria) {
     if (!immagini.length || !larghezzaArea || !altezzaArea) return;
 
     const spazio = 8;
-    const mobile = larghezzaArea <= 600;
     const linkCv = galleria.querySelector('.gallery-cv-link');
     const areaRiservata = linkCv
         ? (() => {
@@ -44,14 +43,12 @@ function rendiGalleriaCasuale(galleria) {
             };
         })()
         : null;
-    const larghezzaMinima = larghezzaArea * (mobile ? 0.3 : 0.24);
-    const larghezzaMassima = larghezzaArea * (mobile ? 0.46 : 0.38);
-    const altezzaMinima = altezzaArea * (mobile ? 0.28 : 0.26);
-    const altezzaMassima = altezzaArea * (mobile ? 0.48 : 0.42);
+    const latoDiRiferimento = Math.min(larghezzaArea, altezzaArea);
+    const dimensioneMinima = latoDiRiferimento * 0.18;
+    const dimensioneMassima = latoDiRiferimento * 0.68;
     const areaDisponibile = larghezzaArea * altezzaArea -
         (areaRiservata ? areaRiservata.larghezza * areaRiservata.altezza : 0);
-    const areaMedia = ((larghezzaMinima + larghezzaMassima) / 2) *
-        ((altezzaMinima + altezzaMassima) / 2);
+    const areaMedia = Math.pow((dimensioneMinima + dimensioneMassima) / 2, 2);
     const scalaIniziale = Math.min(
         1,
         Math.sqrt((areaDisponibile * 0.62) / (immagini.length * areaMedia))
@@ -62,8 +59,8 @@ function rendiGalleriaCasuale(galleria) {
         const scala = scalaIniziale * Math.pow(0.92, tentativoScala);
         const elementi = mescola(immagini.map((immagine) => ({
             immagine,
-            larghezza: numeroCasualePosizione(larghezzaMinima, larghezzaMassima) * scala,
-            altezza: numeroCasualePosizione(altezzaMinima, altezzaMassima) * scala
+            larghezza: numeroCasualePosizione(dimensioneMinima, dimensioneMassima) * scala,
+            altezza: numeroCasualePosizione(dimensioneMinima, dimensioneMassima) * scala
         }))).sort((primo, secondo) =>
             secondo.larghezza * secondo.altezza - primo.larghezza * primo.altezza
         );

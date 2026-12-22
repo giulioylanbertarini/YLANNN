@@ -71,7 +71,13 @@ body.cv-page {
 
 .accent-title {
     font-family: Verdana, sans-serif;
-    font-size: 20px;
+    font-size: 15px;
+    text-align: center;
+
+}
+
+.main-content h1 {
+    text-align: center;
 }
 
 .poem-text {
